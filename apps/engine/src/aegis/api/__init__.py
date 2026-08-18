@@ -8,6 +8,8 @@ from aegis.api.schemas import (
     KillSwitchIn,
     MetricsOut,
     PortfolioOut,
+    ProjectOut,
+    QuoteOut,
     TradeOut,
 )
 
@@ -20,6 +22,8 @@ __all__ = [
     "KillSwitchIn",
     "MetricsOut",
     "PortfolioOut",
+    "ProjectOut",
+    "QuoteOut",
     "TradeOut",
     "bind_desk",
     "router",

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
 
 from aegis.api.schemas import (
     BacktestOut,
@@ -11,6 +13,8 @@ from aegis.api.schemas import (
     KillSwitchIn,
     MetricsOut,
     PortfolioOut,
+    ProjectOut,
+    QuoteOut,
     TradeOut,
 )
 from aegis.constants import DISCLAIMER
@@ -88,6 +92,25 @@ def research() -> BriefOut:
 @router.get("/trades", response_model=list[TradeOut])
 def trades() -> list[TradeOut]:
     return [TradeOut.model_validate(item) for item in _desk().trades()]
+
+
+@router.get("/quotes", response_model=list[QuoteOut])
+def quotes() -> list[QuoteOut]:
+    return [QuoteOut.model_validate(item) for item in _desk().quotes()]
+
+
+@router.get("/project", response_model=ProjectOut)
+def project(
+    principal: float = Query(default=10000, ge=0),
+    contribution: float = Query(default=500, ge=0),
+    frequency: Literal["weekly", "monthly", "yearly"] = "monthly",
+    years: int = Query(default=10, ge=1, le=40),
+) -> ProjectOut:
+    try:
+        result = _desk().project(principal, contribution, frequency, years)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return ProjectOut.model_validate(result)
 
 
 @router.post("/rebalance")

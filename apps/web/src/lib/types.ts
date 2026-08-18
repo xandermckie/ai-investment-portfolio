@@ -103,3 +103,34 @@ export interface Health {
   has_fred: boolean;
   has_alpaca: boolean;
 }
+
+export interface Quote {
+  symbol: string;
+  last: number;
+  change_pct: number | null;
+}
+
+export type Frequency = "weekly" | "monthly" | "yearly";
+
+export interface ProjectPoint {
+  year: number;
+  strategy: number;
+  spy: number;
+  contributions: number;
+}
+
+export interface Projection {
+  principal: number;
+  contribution: number;
+  frequency: Frequency;
+  years: number;
+  strategy_cagr: number;
+  spy_cagr: number;
+  strategy_end: number;
+  spy_end: number;
+  contributed: number;
+  profit: number;
+  vs_spy: number;
+  series: ProjectPoint[];
+  disclaimer: string;
+}

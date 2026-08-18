@@ -7,6 +7,7 @@ import {
   BookOpen,
   CandlestickChart,
   LayoutDashboard,
+  LineChart,
   Newspaper,
   PieChart,
 } from "lucide-react";
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
   { href: "/events", label: "Events", icon: Newspaper },
   { href: "/research", label: "Research", icon: BookOpen },
   { href: "/backtest", label: "Backtest", icon: Activity },
+  { href: "/project", label: "Project", icon: LineChart },
   { href: "/trades", label: "Trades", icon: CandlestickChart },
 ];
 

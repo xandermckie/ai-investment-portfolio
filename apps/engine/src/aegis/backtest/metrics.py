@@ -68,3 +68,62 @@ def compute_metrics(
         "cost_rate": COST_RATE,
         "n_days": int(len(strat)),
     }
+
+
+PERIODS_PER_YEAR: dict[str, int] = {"weekly": 52, "monthly": 12, "yearly": 1}
+
+
+def future_value(principal: float, contribution: float, periods_per_year: int, years: float, annual_rate: float) -> float:
+    n = periods_per_year * years
+    if n == 0:
+        return principal
+    r = (1.0 + annual_rate) ** (1.0 / periods_per_year) - 1.0
+    grown = principal * (1.0 + r) ** n
+    if abs(r) < 1e-15:
+        return grown + contribution * n
+    return grown + contribution * (((1.0 + r) ** n - 1.0) / r)
+
+
+def project_contributions(
+    principal: float,
+    contribution: float,
+    frequency: str,
+    years: int,
+    strategy_cagr: float,
+    spy_cagr: float,
+) -> dict[str, Any]:
+    if frequency not in PERIODS_PER_YEAR:
+        raise ValueError("frequency must be weekly, monthly, or yearly")
+    if years < 1 or years > 40:
+        raise ValueError("years must be between 1 and 40")
+    if principal < 0 or contribution < 0:
+        raise ValueError("amounts must be >= 0")
+    ppy = PERIODS_PER_YEAR[frequency]
+    series = []
+    for year in range(0, years + 1):
+        series.append(
+            {
+                "year": year,
+                "strategy": future_value(principal, contribution, ppy, year, strategy_cagr),
+                "spy": future_value(principal, contribution, ppy, year, spy_cagr),
+                "contributions": principal + contribution * ppy * year,
+            }
+        )
+    last = series[-1]
+    return {
+        "principal": principal,
+        "contribution": contribution,
+        "frequency": frequency,
+        "years": years,
+        "strategy_cagr": strategy_cagr,
+        "spy_cagr": spy_cagr,
+        "strategy_end": last["strategy"],
+        "spy_end": last["spy"],
+        "contributed": last["contributions"],
+        "profit": last["strategy"] - last["contributions"],
+        "vs_spy": last["strategy"] - last["spy"],
+        "series": series,
+        "disclaimer": (
+            "Historical compound of the backtest CAGR after 5 bp costs. Not a forecast."
+        ),
+    }

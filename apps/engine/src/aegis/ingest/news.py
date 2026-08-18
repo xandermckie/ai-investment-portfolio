@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlencode
+from xml.etree import ElementTree
 
 import httpx
 
@@ -11,10 +13,57 @@ from aegis.config import Settings
 
 def fetch_events(settings: Settings, limit: int = 20) -> list[dict[str, Any]]:
     events = _fetch_gdelt(limit=limit)
+    events.extend(_fetch_yahoo_rss(limit=limit))
     if settings.finnhub_api_key:
         events.extend(_fetch_finnhub(settings.finnhub_api_key, limit=min(10, limit)))
-    events.sort(key=lambda item: item.get("published_at") or "", reverse=True)
+    events = _dedupe(events)
+    events.sort(key=lambda item: str(item.get("published_at") or ""), reverse=True)
     return events[:limit]
+
+
+def _dedupe(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    seen: set[str] = set()
+    unique: list[dict[str, Any]] = []
+    for event in events:
+        key = str(event.get("url") or "").rstrip("/").lower() or str(event.get("headline") or "").strip().lower()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        unique.append(event)
+    return unique
+
+
+def _fetch_yahoo_rss(limit: int) -> list[dict[str, Any]]:
+    # ponytail: one combined feed, not a request per ticker
+    url = (
+        "https://feeds.finance.yahoo.com/rss/2.0/headline"
+        "?s=SPY,QQQ,IWM,TLT,GLD,XLE,XLK&region=US&lang=en-US"
+    )
+    try:
+        response = httpx.get(url, timeout=15.0, follow_redirects=True)
+        response.raise_for_status()
+        root = ElementTree.fromstring(response.content)
+    except (httpx.HTTPError, ElementTree.ParseError):
+        return []
+    events: list[dict[str, Any]] = []
+    for item in root.iter("item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip() or None
+        published = _parse_rss_date(item.findtext("pubDate"))
+        if not title:
+            continue
+        events.append(
+            {
+                "id": str(link or title),
+                "headline": title,
+                "source": "Yahoo",
+                "url": link,
+                "published_at": published,
+            }
+        )
+        if len(events) >= limit:
+            break
+    return events
 
 
 def _fetch_gdelt(limit: int) -> list[dict[str, Any]]:
@@ -100,3 +149,15 @@ def _parse_gdelt_date(value: str) -> str:
         except ValueError:
             pass
     return datetime.now(UTC).isoformat()
+
+
+def _parse_rss_date(value: str | None) -> str:
+    if not value:
+        return datetime.now(UTC).isoformat()
+    try:
+        parsed = parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return datetime.now(UTC).isoformat()
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.isoformat()

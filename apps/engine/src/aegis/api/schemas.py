@@ -120,3 +120,32 @@ class KillSwitchIn(BaseModel):
 class IngestOut(BaseModel):
     prices: int
     macro: int
+
+
+class QuoteOut(BaseModel):
+    symbol: str
+    last: float
+    change_pct: float | None = None
+
+
+class ProjectPoint(BaseModel):
+    year: int
+    strategy: float
+    spy: float
+    contributions: float
+
+
+class ProjectOut(BaseModel):
+    principal: float
+    contribution: float
+    frequency: str
+    years: int
+    strategy_cagr: float
+    spy_cagr: float
+    strategy_end: float
+    spy_end: float
+    contributed: float
+    profit: float
+    vs_spy: float
+    series: list[ProjectPoint]
+    disclaimer: str

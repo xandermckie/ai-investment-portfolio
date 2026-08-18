@@ -3,6 +3,7 @@ import type { JSX } from "react";
 
 import { DeskActions } from "@/components/DeskActions";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
+import { DrawdownChart } from "@/components/DrawdownChart";
 import { EmptyState } from "@/components/EmptyState";
 import { EquityChart } from "@/components/EquityChart";
 import { ErrorAlert } from "@/components/ErrorAlert";
@@ -10,19 +11,22 @@ import { HoldingsTable } from "@/components/HoldingsTable";
 import { KpiCard } from "@/components/KpiCard";
 import { SkeletonBlock } from "@/components/SkeletonBlock";
 import { StatusPill } from "@/components/StatusPill";
+import { TickerTape } from "@/components/TickerTape";
 import { useJson } from "@/hooks/useJson";
 import { formatNumber, formatPct, formatSignedPct, vsBenchmarkLabel } from "@/lib/format";
-import type { Backtest, Health, Portfolio } from "@/lib/types";
+import type { Backtest, Health, Portfolio, Quote } from "@/lib/types";
 
 export function CommandCenter(): JSX.Element {
   const health = useJson<Health>("/health");
   const backtest = useJson<Backtest>("/backtest");
   const portfolio = useJson<Portfolio>("/portfolio");
+  const quotes = useJson<Quote[]>("/quotes");
 
   function reloadAll(): void {
     health.reload();
     backtest.reload();
     portfolio.reload();
+    quotes.reload();
   }
 
   const metrics = backtest.data?.metrics;
@@ -47,6 +51,7 @@ export function CommandCenter(): JSX.Element {
         </div>
       </header>
       <DisclaimerBanner />
+      {quotes.data ? <TickerTape quotes={quotes.data} /> : null}
       <DeskActions health={health.data} onChanged={reloadAll} />
       {health.error ? <ErrorAlert message={health.error} /> : null}
       {health.loading || backtest.loading ? (
@@ -86,6 +91,7 @@ export function CommandCenter(): JSX.Element {
         />
       ) : null}
       {backtest.data ? <EquityChart points={downsample(backtest.data.equity, 400)} /> : null}
+      {backtest.data ? <DrawdownChart points={downsample(backtest.data.equity, 400)} /> : null}
       {portfolio.data ? (
         <section aria-label="Current book" className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Target book · {portfolio.data.as_of}</h2>

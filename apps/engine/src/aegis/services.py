@@ -7,6 +7,7 @@ import pandas as pd
 from sqlalchemy.orm import sessionmaker
 
 from aegis.backtest.engine import run_backtest
+from aegis.backtest.metrics import project_contributions
 from aegis.config import Settings
 from aegis.constants import BACKTEST_YEARS, BENCHMARK, DISCLAIMER, UNIVERSE
 from aegis.db import is_kill_switch_on, list_trades, session_scope, set_kill_switch
@@ -51,6 +52,35 @@ class ResearchDesk:
             return {}
         last = close.iloc[-1]
         return {str(col): float(val) for col, val in last.items() if pd.notna(val)}
+
+    def quotes(self) -> list[dict[str, Any]]:
+        close = self._load_close()
+        if close.empty:
+            return []
+        last = close.iloc[-1]
+        prev = close.iloc[-2] if len(close) > 1 else last
+        quotes: list[dict[str, Any]] = []
+        for symbol in close.columns:
+            last_px = last.get(symbol)
+            if pd.isna(last_px):
+                continue
+            prev_px = prev.get(symbol)
+            change = None
+            if prev_px is not None and not pd.isna(prev_px) and float(prev_px) != 0:
+                change = float(last_px) / float(prev_px) - 1.0
+            quotes.append({"symbol": str(symbol), "last": float(last_px), "change_pct": change})
+        return quotes
+
+    def project(self, principal: float, contribution: float, frequency: str, years: int) -> dict[str, Any]:
+        metrics = self.metrics()
+        return project_contributions(
+            principal,
+            contribution,
+            frequency,
+            years,
+            float(metrics["cagr"]),
+            float(metrics["spy_cagr"]),
+        )
 
     def portfolio(self, apply_overlay: bool = True) -> dict[str, Any]:
         close = self._require_close()
