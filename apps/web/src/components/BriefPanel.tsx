@@ -8,7 +8,7 @@ interface BriefPanelProps {
 
 export function BriefPanel({ brief }: BriefPanelProps): JSX.Element {
   return (
-    <article className="rounded-lg border border-border bg-surface p-5">
+    <article className="border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-semibold">Daily brief</h2>
         <StatusPill label={brief.source === "llm" ? "LLM memo" : "Template memo"} tone="info" />

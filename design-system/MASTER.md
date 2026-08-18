@@ -36,12 +36,19 @@ Color is never the only signal. Pair P/L with `+`/`−`, icons, and words (`ahea
 - **KPIs:** Inter 600–700 with `font-variant-numeric: tabular-nums`
 - **Mono (optional):** for order IDs only
 
+## Shape
+
+- **Square chrome.** `border-radius: 0` on cards, buttons, inputs, chips, and charts. No pills, no squircles, no glow.
+- Status chips: hairline 1px border, square corners — never `rounded-full`.
+- Command tape: static wrapping row, not a marquee.
+
 ## Layout
 
 - Sidebar navigation ≥1024px; compact top nav below
 - 12-column grid, 8px spacing rhythm (8 / 16 / 24 / 32)
 - Max content width ~1440px
 - KPI row → primary chart → holdings + events → audit table
+- KPI cards: tight padding (12px), hairline `#334155` borders
 - Safe padding under sticky header; no nested scroll traps
 
 ## Charts

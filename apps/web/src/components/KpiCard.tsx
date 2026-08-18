@@ -15,7 +15,7 @@ export function KpiCard({
   tone = "neutral",
 }: KpiCardProps): JSX.Element {
   return (
-    <article className="rounded-lg border border-border bg-surface p-4">
+    <article className="border border-border bg-surface p-3">
       <p className="text-xs font-medium tracking-wide text-muted uppercase">{label}</p>
       <p
         className={cn(

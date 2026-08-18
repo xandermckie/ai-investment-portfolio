@@ -21,7 +21,7 @@ interface HoldingsBarChartProps {
 export function HoldingsBarChart({ holdings }: HoldingsBarChartProps): JSX.Element {
   const data = holdings.map((row) => ({ symbol: row.symbol, weight: row.weight }));
   return (
-    <figure className="h-72 w-full rounded-lg border border-border bg-surface p-3">
+    <figure className="h-72 w-full border border-border bg-surface p-3">
       <figcaption className="sr-only">Horizontal bar chart of target weights</figcaption>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 8, right: 12, left: 16, bottom: 0 }}>

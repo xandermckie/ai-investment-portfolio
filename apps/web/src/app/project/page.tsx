@@ -60,11 +60,11 @@ export default function ProjectPage(): JSX.Element {
         </p>
       </header>
       <DisclaimerBanner text={data?.disclaimer} />
-      <form onSubmit={onSubmit} className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <form onSubmit={onSubmit} className="grid gap-4 border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="flex flex-col gap-1 text-sm">
           Starting amount
           <input
-            className="min-h-11 rounded-md border border-border bg-background px-3 tabular-nums"
+            className="min-h-11 border border-border bg-background px-3 tabular-nums"
             inputMode="decimal"
             name="principal"
             required
@@ -78,7 +78,7 @@ export default function ProjectPage(): JSX.Element {
         <label className="flex flex-col gap-1 text-sm">
           Contribution
           <input
-            className="min-h-11 rounded-md border border-border bg-background px-3 tabular-nums"
+            className="min-h-11 border border-border bg-background px-3 tabular-nums"
             inputMode="decimal"
             name="contribution"
             required
@@ -92,7 +92,7 @@ export default function ProjectPage(): JSX.Element {
         <label className="flex flex-col gap-1 text-sm">
           Frequency
           <select
-            className="min-h-11 rounded-md border border-border bg-background px-3"
+            className="min-h-11 border border-border bg-background px-3"
             name="frequency"
             value={form.frequency}
             onChange={(event) => setForm({ ...form, frequency: event.target.value as Frequency })}
@@ -105,7 +105,7 @@ export default function ProjectPage(): JSX.Element {
         <label className="flex flex-col gap-1 text-sm">
           Years
           <input
-            className="min-h-11 rounded-md border border-border bg-background px-3 tabular-nums"
+            className="min-h-11 border border-border bg-background px-3 tabular-nums"
             name="years"
             required
             type="number"
@@ -118,7 +118,7 @@ export default function ProjectPage(): JSX.Element {
         <div className="flex items-end">
           <button
             type="submit"
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-info px-4 text-sm font-medium text-background disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center bg-info px-4 text-sm font-medium text-background disabled:cursor-not-allowed disabled:opacity-50"
             disabled={loading}
           >
             {loading ? "Projecting…" : "Project"}

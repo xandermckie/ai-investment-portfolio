@@ -9,24 +9,22 @@ import type { Quote } from "@/lib/types";
 
 interface TickerTapeProps {
   quotes: Quote[];
+  source?: "iex" | "eod";
 }
 
-export function TickerTape({ quotes }: TickerTapeProps): JSX.Element {
+export function TickerTape({ quotes, source }: TickerTapeProps): JSX.Element {
   if (quotes.length === 0) {
     return <p className="text-sm text-muted">No quotes yet. Ingest prices first.</p>;
   }
   return (
-    <div
-      className="overflow-hidden rounded-lg border border-border bg-surface"
-      aria-label="ETF last close and daily change"
-    >
-      <ul className="ticker-track flex w-max min-h-11 items-center gap-6 px-4 py-2">
+    <div className="border border-border bg-surface px-4 py-2" aria-label="ETF last and daily change">
+      <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
         {quotes.map((quote) => (
-          <TickerItem key={`${quote.symbol}-a`} quote={quote} />
+          <TickerItem key={quote.symbol} quote={quote} />
         ))}
-        {quotes.map((quote) => (
-          <TickerItem key={`${quote.symbol}-b`} quote={quote} />
-        ))}
+        {source ? (
+          <li className="text-xs font-medium tracking-wide text-muted uppercase">{source}</li>
+        ) : null}
       </ul>
     </div>
   );

@@ -9,7 +9,7 @@ interface HoldingsTableProps {
 
 export function HoldingsTable({ holdings, cashWeight }: HoldingsTableProps): JSX.Element {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto border border-border">
       <table className="min-w-full text-left text-sm">
         <caption className="sr-only">Target portfolio holdings</caption>
         <thead className="bg-surface-raised text-xs tracking-wide text-muted uppercase">

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import duckdb
@@ -9,6 +10,7 @@ from aegis.config import Settings
 from aegis.constants import FRED_SERIES
 
 MACRO_TABLE = "macro"
+log = logging.getLogger(__name__)
 
 
 def _connect(db_path: Path) -> duckdb.DuckDBPyConnection:
@@ -56,6 +58,40 @@ def load_macro(db_path: Path) -> pd.DataFrame:
     return rows
 
 
+def series_latest(frame: pd.DataFrame) -> dict[str, float]:
+    if frame.empty or "series" not in frame.columns:
+        return {}
+    out: dict[str, float] = {}
+    for series_name, group in frame.groupby("series"):
+        ordered = group.dropna(subset=["value"]).sort_values("date")
+        if ordered.empty:
+            continue
+        out[str(series_name)] = float(ordered.iloc[-1]["value"])
+    return out
+
+
+def series_history(frame: pd.DataFrame, max_points: int = 252) -> dict[str, list[dict[str, object]]]:
+    if frame.empty or "series" not in frame.columns:
+        return {}
+    out: dict[str, list[dict[str, object]]] = {}
+    for series_name, group in frame.groupby("series"):
+        ordered = group.dropna(subset=["value"]).sort_values("date").tail(max_points)
+        out[str(series_name)] = [
+            {
+                "date": pd.Timestamp(row.date).strftime("%Y-%m-%d"),
+                "value": float(row.value),
+            }
+            for row in ordered.itertuples()
+        ]
+    return out
+
+
+def macro_as_of(frame: pd.DataFrame) -> str | None:
+    if frame.empty or "date" not in frame.columns:
+        return None
+    return pd.to_datetime(frame["date"]).max().strftime("%Y-%m-%d")
+
+
 def ingest_fred(settings: Settings) -> int:
     if not settings.has_fred:
         return 0
@@ -76,3 +112,19 @@ def ingest_fred(settings: Settings) -> int:
     if not frames:
         return 0
     return upsert_macro(settings.duckdb_path, pd.concat(frames, ignore_index=True))
+
+
+def ingest_vix_yahoo(db_path: Path) -> int:
+    """Keep regime from going empty when FRED is missing or returns nothing."""
+    from aegis.ingest.prices import download_yahoo_history
+
+    try:
+        frame = download_yahoo_history(("^VIX",), years=10)
+    except Exception:
+        log.exception("Yahoo VIX ingest failed")
+        return 0
+    if frame.empty:
+        return 0
+    macro = frame.rename(columns={"close": "value"})[["date", "value"]].copy()
+    macro["series"] = "vix"
+    return upsert_macro(db_path, macro)

@@ -1,7 +1,7 @@
 "use client";
 import type { JSX } from "react";
+import Link from "next/link";
 
-import { DeskActions } from "@/components/DeskActions";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { DrawdownChart } from "@/components/DrawdownChart";
 import { EmptyState } from "@/components/EmptyState";
@@ -13,21 +13,15 @@ import { SkeletonBlock } from "@/components/SkeletonBlock";
 import { StatusPill } from "@/components/StatusPill";
 import { TickerTape } from "@/components/TickerTape";
 import { useJson } from "@/hooks/useJson";
+import { useQuotesStream } from "@/hooks/useQuotesStream";
 import { formatNumber, formatPct, formatSignedPct, vsBenchmarkLabel } from "@/lib/format";
-import type { Backtest, Health, Portfolio, Quote } from "@/lib/types";
+import type { Backtest, Health, Portfolio } from "@/lib/types";
 
 export function CommandCenter(): JSX.Element {
   const health = useJson<Health>("/health");
   const backtest = useJson<Backtest>("/backtest");
   const portfolio = useJson<Portfolio>("/portfolio");
-  const quotes = useJson<Quote[]>("/quotes");
-
-  function reloadAll(): void {
-    health.reload();
-    backtest.reload();
-    portfolio.reload();
-    quotes.reload();
-  }
+  const quotes = useQuotesStream();
 
   const metrics = backtest.data?.metrics;
   const excessTone = metrics && metrics.excess_cagr >= 0 ? "profit" : "loss";
@@ -51,9 +45,24 @@ export function CommandCenter(): JSX.Element {
         </div>
       </header>
       <DisclaimerBanner />
-      {quotes.data ? <TickerTape quotes={quotes.data} /> : null}
-      <DeskActions health={health.data} onChanged={reloadAll} />
+      {quotes.data ? <TickerTape quotes={quotes.data.quotes} source={quotes.data.source} /> : null}
+      <p className="text-sm text-muted">
+        Full tape on{" "}
+        <Link href="/quotes" className="text-info underline-offset-2 hover:underline">
+          Quotes
+        </Link>
+        . Regime and curve on{" "}
+        <Link href="/macro" className="text-info underline-offset-2 hover:underline">
+          Macro
+        </Link>
+        . Ingest and keys on{" "}
+        <Link href="/settings" className="text-info underline-offset-2 hover:underline">
+          Settings
+        </Link>
+        .
+      </p>
       {health.error ? <ErrorAlert message={health.error} /> : null}
+      {quotes.error ? <ErrorAlert message={quotes.error} /> : null}
       {health.loading || backtest.loading ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <SkeletonBlock className="h-24" />
@@ -87,7 +96,7 @@ export function CommandCenter(): JSX.Element {
       {backtest.error ? (
         <EmptyState
           title="No backtest yet"
-          detail="Ingest prices first. Yahoo is preferred; if it fails the engine falls back to synthetic demo bars so you can still tour the desk."
+          detail="Ingest prices from Settings. Yahoo is preferred; if it fails the engine falls back to synthetic demo bars so you can still tour the desk."
         />
       ) : null}
       {backtest.data ? <EquityChart points={downsample(backtest.data.equity, 400)} /> : null}

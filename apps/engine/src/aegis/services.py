@@ -15,7 +15,8 @@ from aegis.execution.alpaca import AlpacaPaperBroker
 from aegis.execution.simulated import SimulatedBroker
 from aegis.factors.portfolio import build_target_weights
 from aegis.factors.regime import classify_regime
-from aegis.ingest.fred import ingest_fred, load_macro
+from aegis.ingest.fred import ingest_fred, ingest_vix_yahoo, load_macro, macro_as_of, series_history, series_latest
+from aegis.ingest.live_quotes import CACHE, merge_live_over_eod
 from aegis.ingest.news import fetch_events
 from aegis.ingest.prices import ingest_prices, load_prices, prices_to_wide
 from aegis.llm.agents import analyze_events, review_risk, write_brief
@@ -42,6 +43,8 @@ class ResearchDesk:
     def ingest(self) -> dict[str, int]:
         prices = ingest_prices(self.settings.duckdb_path, years=BACKTEST_YEARS)
         macro = ingest_fred(self.settings)
+        if macro == 0:
+            macro = ingest_vix_yahoo(self.settings.duckdb_path)
         self._load_close.cache_clear()
         self._cached_backtest.cache_clear()
         return {"prices": prices, "macro": macro}
@@ -53,7 +56,38 @@ class ResearchDesk:
         last = close.iloc[-1]
         return {str(col): float(val) for col, val in last.items() if pd.notna(val)}
 
-    def quotes(self) -> list[dict[str, Any]]:
+    def quotes(self) -> dict[str, Any]:
+        eod = self._eod_quotes()
+        live = CACHE.snapshot()
+        source, live_as_of, quotes = merge_live_over_eod(eod, live)
+        if source == "iex":
+            as_of = live_as_of
+        else:
+            close = self._load_close()
+            as_of = None if close.empty else close.index.max().strftime("%Y-%m-%d")
+        return {"source": source, "as_of": as_of, "quotes": quotes}
+
+    def macro(self) -> dict[str, Any]:
+        close = self._load_close()
+        frame = load_macro(self.settings.duckdb_path)
+        regime = classify_regime(frame, close)
+        latest_values = series_latest(frame)
+        names = set(latest_values)
+        return {
+            "as_of": macro_as_of(frame),
+            "regime": str(regime["label"]),
+            "source": _macro_source(names),
+            "latest": {
+                "yield_curve": latest_values.get("yield_curve"),
+                "vix": latest_values.get("vix"),
+                "unemployment": latest_values.get("unemployment"),
+                "cpi": latest_values.get("cpi"),
+            },
+            "history": series_history(frame),
+            "disclaimer": DISCLAIMER,
+        }
+
+    def _eod_quotes(self) -> list[dict[str, Any]]:
         close = self._load_close()
         if close.empty:
             return []
@@ -68,7 +102,14 @@ class ResearchDesk:
             change = None
             if prev_px is not None and not pd.isna(prev_px) and float(prev_px) != 0:
                 change = float(last_px) / float(prev_px) - 1.0
-            quotes.append({"symbol": str(symbol), "last": float(last_px), "change_pct": change})
+            quotes.append(
+                {
+                    "symbol": str(symbol),
+                    "last": float(last_px),
+                    "change_pct": change,
+                    "ts": None,
+                }
+            )
         return quotes
 
     def project(self, principal: float, contribution: float, frequency: str, years: int) -> dict[str, Any]:
@@ -210,6 +251,8 @@ class ResearchDesk:
 
     def health(self) -> dict[str, Any]:
         close = self._load_close()
+        quotes = self.quotes()
+        frame = load_macro(self.settings.duckdb_path)
         return {
             "ok": True,
             "live_trading": False,
@@ -223,6 +266,9 @@ class ResearchDesk:
             "has_llm": self.settings.has_llm,
             "has_fred": self.settings.has_fred,
             "has_alpaca": self.settings.has_alpaca,
+            "has_finnhub": self.settings.has_finnhub,
+            "quote_source": quotes["source"],
+            "macro_as_of": macro_as_of(frame),
         }
 
     def _require_close(self) -> pd.DataFrame:
@@ -244,6 +290,15 @@ class ResearchDesk:
         result = run_backtest(close, open_prices=opens)
         result["disclaimer"] = DISCLAIMER
         return result
+
+
+def _macro_source(series_names: set[str]) -> str:
+    if not series_names:
+        return "empty"
+    extras = series_names - {"vix"}
+    if extras:
+        return "fred"
+    return "vix_yahoo"
 
 
 def _template_brief(portfolio: dict[str, Any], metrics: dict[str, Any] | None) -> str:

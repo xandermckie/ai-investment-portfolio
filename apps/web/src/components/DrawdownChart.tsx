@@ -20,7 +20,7 @@ interface DrawdownChartProps {
 
 export function DrawdownChart({ points }: DrawdownChartProps): JSX.Element {
   return (
-    <figure className="h-56 w-full rounded-lg border border-border bg-surface p-3">
+    <figure className="h-56 w-full border border-border bg-surface p-3">
       <figcaption className="sr-only">Strategy drawdown from peak equity.</figcaption>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>

@@ -20,7 +20,7 @@ interface EquityChartProps {
 
 export function EquityChart({ points }: EquityChartProps): JSX.Element {
   return (
-    <figure className="h-80 w-full rounded-lg border border-border bg-surface p-3">
+    <figure className="h-80 w-full border border-border bg-surface p-3">
       <figcaption className="sr-only">
         Strategy equity versus SPY. Strategy is a solid line, SPY is dashed.
       </figcaption>

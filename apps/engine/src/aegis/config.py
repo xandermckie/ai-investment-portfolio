@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     def has_llm(self) -> bool:
         return bool(self.openai_api_key)
 
+    @property
+    def has_finnhub(self) -> bool:
+        return bool(self.finnhub_api_key)
+
 
 def get_settings() -> Settings:
     return Settings()

@@ -8,7 +8,7 @@ interface SkeletonBlockProps {
 export function SkeletonBlock({ className }: SkeletonBlockProps): JSX.Element {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-surface-raised", className)}
+      className={cn("animate-pulse bg-surface-raised", className)}
       aria-hidden="true"
     />
   );

@@ -10,7 +10,7 @@ export function StatusPill({ label, tone = "neutral" }: StatusPillProps): JSX.El
   return (
     <span
       className={cn(
-        "inline-flex min-h-8 items-center rounded-full border px-3 text-xs font-medium",
+        "inline-flex min-h-8 items-center border px-3 text-xs font-medium",
         tone === "profit" && "border-profit/40 text-profit",
         tone === "loss" && "border-loss/40 text-loss",
         tone === "warning" && "border-warning/40 text-warning",

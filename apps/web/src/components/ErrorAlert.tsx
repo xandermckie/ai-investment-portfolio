@@ -5,7 +5,7 @@ interface ErrorAlertProps {
 
 export function ErrorAlert({ message }: ErrorAlertProps): JSX.Element {
   return (
-    <p role="alert" className="rounded-md border border-loss/40 bg-surface px-3 py-2 text-sm text-loss">
+    <p role="alert" className="border border-loss/40 bg-surface px-3 py-2 text-sm text-loss">
       {message}
     </p>
   );

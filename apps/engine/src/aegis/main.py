@@ -26,10 +26,21 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         bind_desk(desk)
+        stream = None
+        if settings.has_alpaca:
+            from aegis.ingest.live_quotes import IexQuoteStream
+
+            stream = IexQuoteStream(settings.alpaca_api_key, settings.alpaca_secret_key)
+            stream.start()
+            logger.info("Alpaca IEX quote stream started")
+        else:
+            logger.info("Alpaca keys missing — quotes stay EOD")
         scheduler.add_job(desk.ingest, "cron", hour=21, minute=15, id="ingest", replace_existing=True)
         scheduler.start()
         logger.info("Aegis engine online (paper only, live_trading=false)")
         yield
+        if stream is not None:
+            stream.stop()
         scheduler.shutdown(wait=False)
 
     app = FastAPI(

@@ -102,12 +102,41 @@ export interface Health {
   has_llm: boolean;
   has_fred: boolean;
   has_alpaca: boolean;
+  has_finnhub: boolean;
+  quote_source: "iex" | "eod";
+  macro_as_of: string | null;
 }
 
 export interface Quote {
   symbol: string;
   last: number;
   change_pct: number | null;
+  ts: string | null;
+}
+
+export interface QuotesSnapshot {
+  source: "iex" | "eod";
+  as_of: string | null;
+  quotes: Quote[];
+}
+
+export interface MacroPoint {
+  date: string;
+  value: number;
+}
+
+export interface MacroSnapshot {
+  as_of: string | null;
+  regime: string;
+  source: "fred" | "vix_yahoo" | "empty";
+  latest: {
+    yield_curve: number | null;
+    vix: number | null;
+    unemployment: number | null;
+    cpi: number | null;
+  };
+  history: Record<string, MacroPoint[]>;
+  disclaimer: string;
 }
 
 export type Frequency = "weekly" | "monthly" | "yearly";

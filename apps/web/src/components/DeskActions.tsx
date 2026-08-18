@@ -36,7 +36,7 @@ export function DeskActions({ health, onChanged }: DeskActionsProps): JSX.Elemen
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-md bg-info px-4 text-sm font-medium text-background disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 cursor-pointer items-center bg-info px-4 text-sm font-medium text-background disabled:cursor-not-allowed disabled:opacity-50"
           disabled={busy !== null}
           onClick={() => {
             void run("Ingest", async () => {
@@ -48,7 +48,7 @@ export function DeskActions({ health, onChanged }: DeskActionsProps): JSX.Elemen
         </button>
         <button
           type="button"
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border bg-surface px-4 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 cursor-pointer items-center border border-border bg-surface px-4 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
           disabled={busy !== null || !health?.has_prices}
           onClick={() => {
             void run("Rebalance", async () => {
@@ -60,7 +60,7 @@ export function DeskActions({ health, onChanged }: DeskActionsProps): JSX.Elemen
         </button>
         <button
           type="button"
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-loss/50 px-4 text-sm font-medium text-loss disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 cursor-pointer items-center border border-loss/50 px-4 text-sm font-medium text-loss disabled:cursor-not-allowed disabled:opacity-50"
           disabled={busy !== null}
           onClick={() => {
             void run("Kill switch", async () => {

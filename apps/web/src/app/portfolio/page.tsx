@@ -41,7 +41,7 @@ export default function PortfolioPage(): JSX.Element {
         </>
       ) : null}
       {!loading && !data && !error ? (
-        <EmptyState title="No book yet" detail="Ingest market data from the command center." />
+        <EmptyState title="No book yet" detail="Ingest market data from Settings." />
       ) : null}
     </div>
   );

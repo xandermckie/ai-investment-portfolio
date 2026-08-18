@@ -10,7 +10,7 @@ export function EventsList({ events }: EventsListProps): JSX.Element {
   return (
     <ul className="flex flex-col gap-3">
       {events.map((event) => (
-        <li key={event.id} className="rounded-lg border border-border bg-surface p-4">
+        <li key={event.id} className="border border-border bg-surface p-4">
           <p className="font-medium">{event.headline}</p>
           <p className="mt-1 text-xs text-muted">
             {event.source} · {new Date(event.published_at).toLocaleString()}

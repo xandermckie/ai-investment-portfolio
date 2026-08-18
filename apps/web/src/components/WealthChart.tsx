@@ -21,7 +21,7 @@ interface WealthChartProps {
 
 export function WealthChart({ points }: WealthChartProps): JSX.Element {
   return (
-    <figure className="h-80 w-full rounded-lg border border-border bg-surface p-3">
+    <figure className="h-80 w-full border border-border bg-surface p-3">
       <figcaption className="sr-only">
         Compounded wealth. Strategy is solid, SPY is dashed, contributions are dotted.
       </figcaption>

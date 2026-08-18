@@ -20,6 +20,9 @@ class HealthOut(BaseModel):
     has_llm: bool
     has_fred: bool
     has_alpaca: bool
+    has_finnhub: bool = False
+    quote_source: str = "eod"
+    macro_as_of: str | None = None
 
 
 class HoldingOut(BaseModel):
@@ -126,6 +129,27 @@ class QuoteOut(BaseModel):
     symbol: str
     last: float
     change_pct: float | None = None
+    ts: str | None = None
+
+
+class QuotesSnapshotOut(BaseModel):
+    source: str
+    as_of: str | None = None
+    quotes: list[QuoteOut]
+
+
+class MacroPointOut(BaseModel):
+    date: str
+    value: float
+
+
+class MacroOut(BaseModel):
+    as_of: str | None = None
+    regime: str
+    source: str
+    latest: dict[str, float | None]
+    history: dict[str, list[MacroPointOut]]
+    disclaimer: str = DISCLAIMER
 
 
 class ProjectPoint(BaseModel):

@@ -8,7 +8,7 @@ const DEFAULT_TEXT =
 
 export function DisclaimerBanner({ text = DEFAULT_TEXT }: DisclaimerBannerProps): JSX.Element {
   return (
-    <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs leading-5 text-muted">
+    <p className="border border-border bg-surface px-3 py-2 text-xs leading-5 text-muted">
       {text}
     </p>
   );
