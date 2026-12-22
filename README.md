@@ -4,6 +4,23 @@ Systematic **paper-trading** research desk for liquid US ETFs. Python computes t
 
 Not financial advice. Live trading is disabled in code.
 
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Aegis desk: command center, backtest, portfolio, projector and trade ledger" width="820">
+</p>
+
+> The captures use the built-in **synthetic** price data, which is what you get offline. The returns shown are not real market results.
+
+| Backtest against SPY, after costs | Current weights and why |
+| --- | --- |
+| ![Backtest against SPY, after costs](docs/media/backtest.png) | ![Current weights and why](docs/media/portfolio.png) |
+
+Worth a look in the code:
+
+- [`backtest/engine.py`](apps/engine/src/aegis/backtest/engine.py): next-session weights and turnover costs, so there is no lookahead
+- [`factors/`](apps/engine/src/aegis/factors): momentum, dual momentum, regime, and volatility targeting, each in its own file
+- [`llm/agents.py`](apps/engine/src/aegis/llm/agents.py): the model can explain or block, and never picks a holding
+- [`tests/`](apps/engine/tests): backtest, execution, factors, prompts, and schemas
+
 ## What v1 actually does
 
 - Ingests daily bars (Yahoo, with a synthetic fallback) and optional FRED macro series
@@ -26,8 +43,12 @@ data/         DuckDB + SQLite (gitignored)
 
 ## Setup
 
+You need Python with [uv](https://docs.astral.sh/uv/) and Node.js. No API keys are required to try it.
+
 ```bash
-copy .env.example .env
+git clone https://github.com/xandermckie/ai-investment-portfolio.git
+cd ai-investment-portfolio
+cp .env.example .env    # Windows cmd: copy .env.example .env
 ```
 
 Optional keys (all free except the LLM):
